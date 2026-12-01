@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="Technical overview of the planetary FOV calculator and Planetary Studio: observing geometry, raw capture, calibration, local alignment, stacking, wavelet sharpening, and validation." />
-    <meta name="theme-color" content="#05080c" />
+    <meta name="theme-color" content="#151c1e" />
     <meta property="og:title" content="Planetary Imaging — Planning and Processing" />
     <meta property="og:description" content="Technical overview of the planetary FOV calculator and Planetary Studio: observing geometry, raw capture, calibration, local alignment, stacking, wavelet sharpening, and validation." />
     <meta property="og:type" content="website" />
@@ -17,104 +17,74 @@
   </head>
   <body>
     <a class="skip-link" href="#content">Skip to content</a>
-    <main>
-      <header class="site-header" id="top">
-        <h1>Planetary Imaging</h1>
+    <header class="site-header" id="top">
+      <div class="site-bar">
+        <a class="site-brand" href="./"><img src="./assets/planetary-studio.ico" alt="" width="30" height="30" />Planetary Imaging</a>
         <nav class="site-nav" aria-label="Main navigation">
-          <a href="./index.html" aria-current="page">Home</a>
+          <a href="./" aria-current="page">Home</a>
           <a href="./calculator.html">Calculator</a>
           <a href="./downloads.html">Downloads</a>
         </nav>
-      </header>
+      </div>
+    </header>
+    <main>
       <article class="content-page" id="content" tabindex="-1">
-        <section class="content-intro" aria-labelledby="overview-title">
-          <p class="content-eyebrow">Technical overview</p>
-          <h2 id="overview-title">Planning, capture, and image reconstruction</h2>
-          <p>This project connects two parts of planetary imaging: a browser-based calculator for the geometry of an observation, and Planetary Studio, a native desktop application for acquiring and processing the recording. The calculator models what reaches the sensor. Planetary Studio calibrates, registers, ranks, integrates, and sharpens the recorded frames.</p>
-          <p>The desktop work began with native Apple silicon support for the Celestron NexImage 10, including raw GRBG Bayer capture over UVC. It has grown into a common processing workflow for macOS, Windows, and Linux, covering tasks conventionally distributed across oaCapture, PIPP, AutoStakkert, and waveSharp.</p>
-          <div class="content-actions">
-            <a class="content-button" href="./calculator.html">Open FOV calculator</a>
-            <a class="content-button secondary" href="./downloads.html">Download Planetary Studio</a>
-          </div>
-        </section>
-
-        <section class="content-section" aria-labelledby="geometry-title">
-          <div class="section-heading"><span>01</span><h2 id="geometry-title">Observing geometry and detector sampling</h2></div>
-          <div class="content-grid">
-            <div class="content-panel">
-              <h3>Calculate the projected observation</h3>
-              <p>The calculator combines observer coordinates, capture time, sensor dimensions, pixel pitch, effective focal length, and mount geometry. It predicts angular extent and diameter in pixels, illuminated phase, light-time-corrected central longitude, sub-Earth latitude, and pole position angle. Orthographic surface projections show the predicted Earth-facing hemisphere.</p>
-              <p>Alt-az previews follow the local vertical; equatorial previews follow celestial north. A camera rotation offset transforms the body, rings, and moons into sensor coordinates. The model also estimates alt-az field rotation and conservative recording windows, and displays major-moon positions and Jupiter transit predictions.</p>
-              <p>The equipment catalog supplies editable camera and telescope presets. These establish sampling and framing; seeing, focus, diffraction, tracking errors, and atmospheric dispersion remain separate constraints on the detail that can actually be recorded.</p>
-            </div>
-            <div class="content-panel">
-              <h3>Sampling relationships</h3>
-              <dl class="formula-list">
-                <div><dt>Effective focal length</dt><dd>f_eff = f_telescope × M</dd></div>
-                <div><dt>Image scale, arcseconds per pixel</dt><dd>s ≈ 206.264806 × p / f_eff</dd></div>
-                <div><dt>Horizontal field of view, radians</dt><dd>FOV_x = 2 arctan(N_x × p / (2000 × f_eff))</dd></div>
-                <div><dt>Apparent target diameter, pixels</dt><dd>D_px ≈ θ_arcsec / s</dd></div>
-              </dl>
-              <p class="content-note">Here p is pixel pitch in µm, focal lengths are in mm, N_x is the sensor width in pixels, M is the Barlow/reducer multiplier, and θ is the apparent angular diameter. The image-scale and pixel-diameter expressions use the small-angle approximation.</p>
+        <div class="home-opening">
+          <div class="home-intro">
+            <h1>Planetary Imaging</h1>
+            <p>Calculate how a solar-system target will fit on your sensor. Record and process a short-exposure sequence in Planetary Studio.</p>
+            <div class="project-links">
+              <a href="./calculator.html">
+                <span><strong>Field-of-view calculator</strong><small>Image scale, ephemerides, sensor orientation, and daylight</small></span>
+                <span class="arrow" aria-hidden="true">↗</span>
+              </a>
+              <a href="./downloads.html">
+                <span><strong>Download Planetary Studio</strong><small>Capture, calibration, stacking, and sharpening</small></span>
+                <span class="arrow" aria-hidden="true">↗</span>
+              </a>
             </div>
           </div>
-        </section>
-
-        <section class="content-section" aria-labelledby="pipeline-title">
-          <div class="section-heading"><span>02</span><h2 id="pipeline-title">The Planetary Studio processing pipeline</h2></div>
-          <div class="content-grid pipeline-grid">
-            <section class="content-panel">
-              <span class="content-step">01 / ACQUISITION</span>
-              <h3>Raw camera capture</h3>
-              <p>Record unsigned 8- or 16-bit Bayer, monochrome, or RGB frames in SER, preserving the native camera samples and timestamps. Resolution, color mode, bit depth, and frame rate are independent selectors constrained to advertised camera modes. Exposure and gain retain exact-value controls.</p>
-              <p>Live view can stop for a mode change while the camera remains connected. Incomplete UVC frames are counted and skipped; recording reports retain the stopping reason and any error.</p>
-            </section>
-            <section class="content-panel">
-              <span class="content-step">02 / PREPARATION</span>
-              <h3>Calibrate and select</h3>
-              <p>Read SER, common video formats, or image sequences. Apply dark/flat calibration, Bayer conversion, hot-pixel filtering, object centering, cropping, and optional brightness normalization. Trim an inclusive frame range and reject missing or clipped targets.</p>
-              <p>Gradient energy, Laplacian variance, Brenner contrast, and mean brightness offer different quality criteria. Prepared-frame views and limited sample stacks expose the effect of settings before a full run.</p>
-            </section>
-            <section class="content-panel">
-              <span class="content-step">03 / INTEGRATION</span>
-              <h3>Register and stack</h3>
-              <p>Estimate global subpixel translation from smoothed image structure, using phase-correlation proposals and intensity-based refinement. Overlapping local alignment patches accommodate local motion and can rank frames independently at each point.</p>
-              <p>Choose automatic or manual alignment points and a minimum brightness for automatic placement. Local contributions feather into the global stack. Shared global ranking avoids registering discarded frames; local ranking evaluates candidates for each patch.</p>
-            </section>
-            <section class="content-panel">
-              <span class="content-step">04 / RECONSTRUCTION</span>
-              <h3>Sharpen and export</h3>
-              <p>Adjust six wavelet scales and noise thresholds, then optionally apply Richardson–Lucy deconvolution. Bundled RGB and monochrome FFDNet models provide optional noise cleanup after sharpening, before channel balance, saturation, and gamma.</p>
-              <p>Processing retains floating-point precision through the finishing stages. Export 16-bit TIFF/PNG or floating-point FITS, save presets and projects, and reuse settings in the batch queue.</p>
-            </section>
-          </div>
-        </section>
-
-        <section class="content-section" aria-labelledby="engineering-title">
-          <div class="section-heading"><span>03</span><h2 id="engineering-title">Implementation and validation</h2></div>
-          <div class="content-grid">
-            <div class="content-panel">
-              <h3>A native application with an independent engine</h3>
-              <p>Planetary Studio uses Python, NumPy, SciPy, OpenCV, and a Qt desktop interface. A native libuvc/libusb bridge receives raw USB frames outside Python callbacks. Camera ownership and recording stay in a camera worker; processing runs separately from the interface event loop. The same engine is available from the command line.</p>
-              <p>SER recordings are memory mapped and read in passes. Internal pixels use normalized float32 and stack accumulation uses float64. Projects and processing reports are readable JSON; exports retain frame-selection and processing metadata. Recordings and model inference stay on the local machine.</p>
-              <p>Recent work corrected false translations driven by fixed sensor noise and square boundaries caused by local-patch normalization. Registration now validates smoothed structure and refines translation with enhanced correlation coefficient (ECC) optimization; coverage-weighted blending retains the patch taper.</p>
+          <figure class="observation-plate">
+            <div class="plate-label"><span>Saturn and its satellites</span><span>PIA00400</span></div>
+            <div class="plate-image">
+              <img src="./assets/planets/saturn.jpg" alt="Saturn's sunlit disk and tilted rings, with small icy moons against black space" width="860" height="1230" fetchpriority="high" />
             </div>
-            <div class="content-panel">
-              <h3>State the limits of the reconstruction</h3>
-              <p>Release gates include numerical, format, protocol, and desktop tests, followed by self-tests inside the packaged executables and extracted archives on all four supported platforms. Synthetic reference images check known subpixel motion, sharpness ranking, noise reduction, and export precision.</p>
-              <p>Hardware validation is narrower: NexImage 10 raw GRBG8 capture has been exercised on macOS 27 arm64. ZWO ASI, QHY, system-camera, INDI, and ASCOM Alpaca adapters are implemented, but adapter tests do not certify every camera, firmware, pixel format, or driver combination.</p>
-              <p>Planetary Studio remains a prerelease. It is independently implemented and has not established numerical or image-quality equivalence to AutoStakkert or waveSharp. Drizzle reconstruction, planetary rotational derotation, and GPU processing are not implemented. FFDNet was trained on general photographs; aggressive cleanup can suppress real planetary detail. Stacking and sharpening cannot recover focus or spatial information absent from the data.</p>
-              <p><a href="https://github.com/BrainBrian825/planetary-studio/blob/main/docs/validation.md">Validation and known limitations</a> · <a href="https://github.com/BrainBrian825/planetary-studio/blob/main/docs/cameras.md">Camera documentation</a></p>
-            </div>
-          </div>
-        </section>
+            <figcaption>Approximate natural color from Voyager 2. <a href="https://science.nasa.gov/photojournal/saturn-and-4-icy-moons-in-natural-color/">NASA/JPL/USGS</a></figcaption>
+          </figure>
+        </div>
 
-        <section class="content-section content-panel archive-panel" aria-labelledby="source-title">
+        <section class="editorial-section" aria-labelledby="geometry-title">
+          <h2 id="geometry-title">Geometry and sampling</h2>
           <div>
-            <h3 id="source-title">Source, release notes, and reproducible builds</h3>
-            <p>The public repository contains the processing engine, native camera bridge, model provenance, build workflow, and release history. Current platform packages and installation details are on the official download page.</p>
+            <p>The calculator uses the observing site and time to estimate angular diameter, altitude, azimuth, phase, and the body orientation. The sensor preview places the disk, rings, and supported satellites in the camera frame. Alt-az mode uses the parallactic angle to orient that frame and estimates the exposure window from its local rate of change.</p>
+            <dl class="formula-list">
+              <div><dt>Effective focal length</dt><dd>f = f<sub>telescope</sub> × M</dd></div>
+              <div><dt>Image scale (arcsec/px)</dt><dd>s ≈ 206.265 p / f</dd></div>
+              <div><dt>Horizontal field of view (radians)</dt><dd>2 arctan(N<sub>x</sub> p / (2000 f))</dd></div>
+              <div><dt>Apparent diameter on sensor (px)</dt><dd>D ≈ θ / s</dd></div>
+            </dl>
+            <p class="content-note">Pixel pitch p is in µm, focal lengths are in mm, M is the optical multiplier, N<sub>x</sub> is the sensor width in pixels, and θ is the apparent diameter in arcseconds. The approximations describe sampling. Optical diffraction, seeing, and focus set the resolved detail.</p>
+            <p>Surface maps use archival imagery rendered at the calculated orientation and illumination. The daylight map uses the same observing time to show the solar terminator and twilight on Earth.</p>
           </div>
-          <a class="content-button secondary" href="https://github.com/BrainBrian825/planetary-studio">View GitHub repository</a>
+        </section>
+
+        <section class="editorial-section" aria-labelledby="pipeline-title">
+          <h2 id="pipeline-title">From SER to stacked image</h2>
+          <dl class="method-list">
+            <div><dt>Acquisition</dt><dd>Planetary Studio records Bayer, monochrome, or RGB samples and timestamps to SER. Supported camera modes determine the available frame sizes, bit depths, and rates. The project began with raw GRBG8 capture from a Celestron NexImage 10 on Apple silicon.</dd></div>
+            <div><dt>Preparation</dt><dd>Apply dark and flat calibration, filter hot pixels, choose the Bayer pattern, and center or crop the target. Trim frame ranges, reject missing or clipped targets, and rank accepted frames by gradient energy, Laplacian variance, Brenner contrast, or mean brightness.</dd></div>
+            <div><dt>Registration and stacking</dt><dd>Phase correlation proposes a translation. The engine scores it against smoothed image structure and refines the match by maximizing the enhanced correlation coefficient (ECC). This reduces false shifts from fixed sensor patterns. Overlapping patches can rank frames independently, then blend into the global stack with tapered coverage.</dd></div>
+            <div><dt>Sharpening and export</dt><dd>Adjust six wavelet scales and optionally use Richardson–Lucy deconvolution and FFDNet denoising. Processing uses normalized float32 pixels with float64 stack accumulation. Export the result as 16-bit TIFF or PNG or floating-point FITS.</dd></div>
+          </dl>
+        </section>
+
+        <section class="editorial-section" aria-labelledby="validation-title">
+          <h2 id="validation-title">Validation and scope</h2>
+          <div>
+            <p>Release checks exercise raw capture formats, synthetic shifts and noise, image exports, and the packaged desktop application on macOS arm64, Windows x64, and Linux x64 and arm64. Physical camera testing covers NexImage 10 GRBG8 on macOS 27 arm64. Other camera back ends have adapter or protocol tests.</p>
+            <p>Planetary Studio is a prerelease. Its translation model can align frame motion, while rotation of the target during capture remains in the data. Output enlargement uses interpolation. FFDNet is trained on general photographs and can suppress low-contrast planetary detail at higher strength.</p>
+            <p><a href="https://github.com/BrainBrian825/planetary-studio/blob/main/docs/validation.md">Test coverage and processing limits</a> · <a href="https://github.com/BrainBrian825/planetary-studio/blob/main/docs/cameras.md">Camera back ends</a></p>
+          </div>
         </section>
       </article>
       <footer>

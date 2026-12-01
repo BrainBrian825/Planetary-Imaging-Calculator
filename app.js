@@ -1390,9 +1390,14 @@
         ? Number(elements.customMultiplier.value)
         : Number(elements.opticalMultiplier.value);
     const nativeFocalLength = Number(elements.focalLength.value);
+    // Keep the timeline on absolute time across a repeated local hour at DST rollback.
+    const captureTime =
+      elements.captureTime.value && Number.isFinite(timeAnchor?.getTime())
+        ? new Date(timeAnchor.getTime() + Number(elements.timeScrubber.value) * 60_000)
+        : elements.captureTime.value;
     return {
       planetKey: elements.planet.value,
-      captureTime: elements.captureTime.value,
+      captureTime,
       sensorWidth: Number(elements.sensorWidth.value),
       sensorHeight: Number(elements.sensorHeight.value),
       pixelSize: Number(elements.pixelSize.value),
@@ -1722,6 +1727,8 @@
     const version = ++renderVersion;
     try {
       const config = readConfig();
+      const skyColor = daylight.update(new Date(config.captureTime), config.latitude, config.longitude);
+      const skyBackground = elements.showSkyColor.checked ? skyColor ?? "#000" : "#000";
       elements.sensorAngleReference.textContent =
         config.mount === "altaz"
           ? "Clockwise from zenith-up"
@@ -1824,10 +1831,10 @@
         config.mount === "altaz"
           ? `
             <div class="tracking-callout">
-              <span>Target-detail window</span>
+              <span>Target-limb exposure window</span>
               <strong>${formatDuration(result.planetSafeMinutes)}</strong>
               <p>
-                0.5 px at the target limb · 1 px at the frame corners:
+                0.5 px limit at the limb. The 1 px limit at the frame corners is
                 ${formatDuration(
                   result.frameSafeMinutes,
                 )}.
@@ -1857,7 +1864,7 @@
           ? "Not applicable"
           : `${result.illumination.phase_angle.toFixed(2)}°`;
       const cameraName = elements.camera.value || "Manual camera";
-      const sourceLabel = "Visual source";
+      const sourceLabel = "Texture source";
       const poleRelativeSensor = signedAngleDelta(
         result.orientation.polePositionAngle,
         result.framePositionAngle,
@@ -1918,7 +1925,7 @@
                 class="sensor-preview"
                 style="aspect-ratio:${result.sensorAspect};--planet-size:${
                   result.previewPercent
-                }%"
+                }%;--sky-background:${skyBackground}"
               >
                 ${previewMoons}
                 <div
@@ -1943,16 +1950,16 @@
             </div>
           </article>
 
-          <aside class="equipment-key" aria-label="Current view setup">
+          <aside class="equipment-key" aria-label="Sensor orientation">
             <div class="key-heading">
-              <span>Current view</span>
+              <span>Sensor orientation</span>
               <small>${result.date.toISOString().replace(".000", "")}</small>
             </div>
             <div class="key-target">
               <i aria-hidden="true"></i>
               <div>
                 <strong>${result.planet.label}</strong>
-                <small>${cameraName}</small>
+                <small class="camera-name"></small>
                 <p>
                   <b>${config.nativeFocalLength.toFixed(0)} mm telescope</b>
                   <b>${config.opticalFactor.toFixed(2)}× optics</b>
@@ -1971,28 +1978,6 @@
               </div>
             </div>
             <dl class="key-metrics">
-              <div>
-                <dt>Field of view</dt>
-                <dd>${formatFov(result.fovWidthDeg)} × ${formatFov(
-                  result.fovHeightDeg,
-                )}</dd>
-              </div>
-              <div>
-                <dt>Image scale</dt>
-                <dd>${result.pixelScaleArcsec.toFixed(3)}″/px</dd>
-              </div>
-              <div>
-                <dt>Target on sensor</dt>
-                <dd>${result.diameterPixels.toFixed(1)} px</dd>
-              </div>
-              <div>
-                <dt>Facing Earth</dt>
-                <dd>${centralLongitude}</dd>
-              </div>
-              <div>
-                <dt>Pole position angle</dt>
-                <dd>${result.orientation.polePositionAngle.toFixed(2)}°</dd>
-              </div>
               <div>
                 <dt>Pole relative to sensor</dt>
                 <dd>${poleRelativeSensor.toFixed(2)}°</dd>
@@ -2131,6 +2116,7 @@
       elements.results
         .querySelector(".fov-viewport")
         .after(elements.layerControls, elements.timeControls);
+      elements.results.querySelector(".camera-name").textContent = cameraName;
       paintMappedGlobe(result, version);
       requestAnimationFrame(layoutMoonLabels);
     } catch (error) {
@@ -2372,6 +2358,7 @@
       timeSpeed: getElement("time-speed"),
       showMoons: getElement("show-moons"),
       showMoonLabels: getElement("show-moon-labels"),
+      showSkyColor: getElement("show-sky-color"),
       camera: getElement("camera"),
       cameraOptions: getElement("camera-options"),
       telescope: getElement("telescope"),
@@ -2408,6 +2395,8 @@
     });
     elements.timeMinus.addEventListener("click", () => shiftTime(-60));
     elements.timePlus.addEventListener("click", () => shiftTime(60));
+    getElement("daylight-minus").addEventListener("click", () => shiftTime(-60));
+    getElement("daylight-plus").addEventListener("click", () => shiftTime(60));
     elements.timePlay.addEventListener("pointerdown", handlePlayPointerDown);
     elements.timePlay.addEventListener("click", handlePlayClick);
     elements.showMoons.addEventListener("change", () => {
@@ -2415,6 +2404,7 @@
       render();
     });
     elements.showMoonLabels.addEventListener("change", render);
+    elements.showSkyColor.addEventListener("change", render);
     elements.focalLength.addEventListener("input", () => {
       elements.telescope.value = "Manual telescope";
       render();

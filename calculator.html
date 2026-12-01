@@ -7,7 +7,7 @@
       name="description"
       content="Plan planetary, lunar, and solar imaging field of view, angular size, phase, Earth-facing longitude, Galilean moon transits, and alt-az field rotation for a specific time and location."
     />
-    <meta name="theme-color" content="#05080c" />
+    <meta name="theme-color" content="#151c1e" />
     <meta property="og:title" content="Planetary Imaging Calculator" />
     <meta
       property="og:description"
@@ -26,28 +26,33 @@
     <script defer src="./vendor/astronomy.browser.min.js"></script>
     <script defer src="./assets/data/equipment.js"></script>
     <script defer src="./assets/data/major-moons.js"></script>
+    <script defer src="./assets/data/daylight-land.js"></script>
+    <script defer src="./daylight.js"></script>
     <script defer src="./app.js"></script>
   </head>
   <body>
     <a class="skip-link" href="#calculator">Skip to calculator</a>
-    <main>
-      <header class="site-header" id="top">
-        <h1>Planetary Imaging Calculator</h1>
+    <header class="site-header" id="top">
+      <div class="site-bar">
+        <a class="site-brand" href="./"><img src="./assets/planetary-studio.ico" alt="" width="30" height="30" />Planetary Imaging</a>
         <nav class="site-nav" aria-label="Main navigation">
-          <a href="./index.html">Home</a>
+          <a href="./">Home</a>
           <a href="./calculator.html" aria-current="page">Calculator</a>
           <a href="./downloads.html">Downloads</a>
         </nav>
-      </header>
+      </div>
+    </header>
+    <main>
 
-      <div class="calculator-layout" id="calculator" tabindex="-1">
+      <div class="page-title" id="calculator" tabindex="-1">
+        <h1>Planetary Imaging Calculator</h1>
+        <p>Predict target size and orientation at a given time and location. <a href="#daylight">Daylight and twilight map ↓</a></p>
+      </div>
+      <div class="calculator-layout">
         <aside class="control-panel" aria-label="Capture setup">
           <section class="control-section">
             <div class="section-heading">
-              <span>01</span>
-              <div>
-                <h2>Choose target &amp; observing time</h2>
-              </div>
+              <h2>Observation</h2>
             </div>
             <div class="target-control-grid">
               <label for="planet">
@@ -150,6 +155,10 @@
                 <input id="show-moon-labels" type="checkbox" />
                 <span>Moon labels</span>
               </label>
+              <label title="Tint the sensor background for the observer's daylight or twilight phase">
+                <input id="show-sky-color" type="checkbox" checked />
+                <span>Sky color</span>
+              </label>
             </fieldset>
             <div class="coordinate-strip">
               <label for="latitude">
@@ -190,10 +199,9 @@
 
           <section class="control-section">
             <div class="section-heading">
-              <span>02</span>
               <div>
-                <h2>Choose imaging equipment</h2>
-                <p>Search a preset or edit any value manually.</p>
+                <h2>Imaging equipment</h2>
+                <p>Search a preset or enter sensor and optical values.</p>
               </div>
             </div>
             <div class="equipment-control-grid">
@@ -327,26 +335,45 @@
             <p>Calculating the selected view…</p>
           </div>
         </section>
+
+        <section class="daylight-section" id="daylight" aria-labelledby="daylight-title">
+          <div class="daylight-heading">
+            <h2 id="daylight-title">Daylight and twilight</h2>
+            <div class="daylight-time-controls" role="group" aria-label="Daylight map time">
+              <time id="daylight-time"></time>
+              <button id="daylight-minus" type="button" aria-label="Move daylight map back one hour">−1 h</button>
+              <button id="daylight-plus" type="button" aria-label="Move daylight map forward one hour">+1 h</button>
+            </div>
+          </div>
+          <div class="daylight-layout">
+            <figure class="daylight-figure">
+              <canvas id="daylight-map" width="960" height="480" role="img" aria-label="World map shaded by solar elevation at the selected time. A circle marks the subsolar point and a cross marks the observer.">
+                The daylight map requires canvas support. The observer readout gives the local solar altitude and twilight phase.
+              </canvas>
+              <figcaption>
+                <ul class="daylight-legend" id="daylight-legend" aria-label="Daylight and twilight key"></ul>
+                <p><span class="daylight-symbol" aria-hidden="true">+</span> Observer <span class="daylight-symbol" aria-hidden="true">●</span> Subsolar point</p>
+              </figcaption>
+            </figure>
+            <div class="daylight-readout">
+              <h3>Solar geometry</h3>
+              <dl>
+                <div><dt>Observer</dt><dd id="daylight-observer">—</dd></div>
+                <div><dt>Solar center altitude</dt><dd id="daylight-altitude">—</dd></div>
+                <div><dt>Local light</dt><dd id="daylight-phase">—</dd></div>
+                <div><dt>Subsolar point</dt><dd id="daylight-subsolar">—</dd></div>
+              </dl>
+              <p>The map follows the selected capture time and timeline. Sunrise and sunset use a solar center altitude of −0.833° for standard sea-level refraction and the solar radius. Terrain and weather can change the visible horizon.</p>
+              <p>Sky color in the sensor preview illustrates the local daylight band. Switch it off under Preview layers for a black background.</p>
+              <p><a href="https://aa.usno.navy.mil/faq/RST_defs">USNO twilight definitions</a> · <a href="https://www.naturalearthdata.com/">Natural Earth coastlines</a></p>
+            </div>
+          </div>
+          <noscript><p class="content-note">Enable JavaScript to calculate daylight.</p></noscript>
+        </section>
       </div>
 
       <footer>
-        <p>
-          Ephemerides by
-          <a
-            href="https://github.com/cosinekitty/astronomy"
-            target="_blank"
-            rel="noreferrer"
-            >Astronomy Engine</a
-          >
-          and
-          <a
-            href="https://ssd.jpl.nasa.gov/horizons/"
-            target="_blank"
-            rel="noreferrer"
-            >NASA/JPL Horizons</a
-          >. Equipment presets are community-sourced and should be checked
-          against current manufacturer specifications.
-        </p>
+        <p>Positions use <a href="https://github.com/cosinekitty/astronomy">Astronomy Engine</a> and bundled satellite data from <a href="https://ssd.jpl.nasa.gov/horizons/">NASA/JPL Horizons</a>. Surface textures represent archival observations. Alt-az exposure windows use the rotation rate near the selected instant and assume a 0.5 px displacement at the target limb or 1 px at the sensor corner.</p>
       </footer>
     </main>
     <noscript>

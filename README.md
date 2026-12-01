@@ -11,7 +11,7 @@ in the browser and is ready for GitHub Pages.
 
 All three pages share the top navigation. `site-pages.css` extends the existing calculator palette and panel styling for the informational pages and navigation. No build step or server-side runtime is required; serve the repository root as static files. The home and download pages also work without JavaScript.
 
-The download page currently presents version 0.5.4 (prerelease), verified against the published GitHub release metadata. When promoting another release, update the displayed version/date, platform requirements, all four package URLs and sizes, SHA-256 values, and release-notes link together. Keep the link to the complete release history for older versions. Downloads remain hosted in the Planetary Studio repository rather than duplicated in this website.
+The download page currently presents version 0.5.5 (prerelease), verified against the published GitHub release metadata. When promoting another release, update the displayed version/date, platform requirements, all four package URLs and sizes, SHA-256 values, and release-notes link together. Keep the link to the complete release history for older versions. Downloads remain hosted in the Planetary Studio repository rather than duplicated in this website.
 
 Production: <https://planetary.brianfeuerman.com/>
 
@@ -44,7 +44,8 @@ Features include:
   independent preview switches for moon markers and labels
 - Galilean moon transits and the next predicted Jupiter moon transit
 - alt-az field-rotation rate and conservative imaging windows
-- a responsive, Stellarium-inspired sky-atlas interface
+- a daylight and twilight map tied to the observing timeline, with the subsolar point, observer marker, and local solar altitude
+- a responsive observatory atlas layout with paper controls and dark optical views
 - a screenshot-inspired equipment-first layout with a large sensor-frame view
 - a distraction-free black FOV workspace with a single sensor rectangle
 - a procedural phase-aware cloud sphere for Venus, whose visible cloud deck is
@@ -53,3 +54,10 @@ Features include:
   3072-pixel Cassini-derived ring texture rendered in front of and behind the
   planet
 - locally bundled, credited NASA/USGS mission imagery and global maps
+
+The daylight layer uses the Astronomy Engine apparent solar position of date and
+Greenwich apparent sidereal time. Solar altitude is evaluated over a spherical
+Earth in a plate carrée projection. The observer readout uses the topocentric
+position at sea level. Band boundaries use the [USNO definitions](https://aa.usno.navy.mil/faq/RST_defs).
+Land outlines are [Natural Earth 1:110m land](https://github.com/nvkelso/natural-earth-vector/blob/v5.1.2/geojson/ne_110m_land.geojson)
+in the public domain. All calculations and cartography work without a map service.
