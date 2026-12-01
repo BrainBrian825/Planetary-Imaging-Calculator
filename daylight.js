@@ -2,11 +2,19 @@
 const daylight = (() => {
   const radians = Math.PI / 180;
   const phases = [
-    { name: "Daylight", minimum: -0.8333, color: [231, 199, 139], sky: "#38678e" },
-    { name: "Civil twilight", minimum: -6, color: [183, 128, 98], sky: "#243e64" },
-    { name: "Nautical twilight", minimum: -12, color: [123, 107, 133], sky: "#14253f" },
-    { name: "Astronomical twilight", minimum: -18, color: [75, 90, 120], sky: "#081321" },
-    { name: "Night", minimum: -90, color: [22, 35, 51], sky: "#000000" },
+    { name: "Daylight", minimum: -0.8333, color: [231, 199, 139] },
+    { name: "Civil twilight", minimum: -6, color: [183, 128, 98] },
+    { name: "Nautical twilight", minimum: -12, color: [123, 107, 133] },
+    { name: "Astronomical twilight", minimum: -18, color: [75, 90, 120] },
+    { name: "Night", minimum: -90, color: [22, 35, 51] },
+  ];
+  // Illustrative preview colors sampled at solar center altitudes in degrees.
+  const skyStops = [
+    { altitude: -18, color: [0, 0, 0] },
+    { altitude: -15, color: [8, 19, 33] },
+    { altitude: -9, color: [20, 37, 63] },
+    { altitude: -3, color: [36, 62, 100] },
+    { altitude: 8, color: [56, 103, 142] },
   ];
   const map = document.getElementById("daylight-map");
   const width = map.width;
@@ -71,6 +79,21 @@ const daylight = (() => {
       if (sineAltitude >= sineLimits[index]) return index;
     }
     return phases.length - 1;
+  }
+
+  function previewSkyColor(altitude) {
+    const first = skyStops[0];
+    const last = skyStops[skyStops.length - 1];
+    if (altitude <= first.altitude) return `rgb(${first.color.join(", ")})`;
+    if (altitude >= last.altitude) return `rgb(${last.color.join(", ")})`;
+
+    const upper = skyStops.findIndex((stop) => stop.altitude >= altitude);
+    const below = skyStops[upper - 1];
+    const above = skyStops[upper];
+    const fraction = (altitude - below.altitude) / (above.altitude - below.altitude);
+    const color = below.color.map((channel, index) =>
+      (channel + fraction * (above.color[index] - channel)).toFixed(2));
+    return `rgb(${color.join(", ")})`;
   }
 
   function coordinates(latitude, longitude) {
@@ -170,7 +193,8 @@ const daylight = (() => {
     const equatorial = Astronomy.Equator(Astronomy.Body.Sun, date, local, true, true);
     const altitude = Astronomy.Horizon(date, local, equatorial.ra, equatorial.dec).altitude;
     const phase = phases[phaseIndex(Math.sin(altitude * radians))];
-    observation = { timestamp, latitude, longitude, sky: phase.sky };
+    const sky = previewSkyColor(altitude);
+    observation = { timestamp, latitude, longitude, sky };
     timeLabel.dateTime = date.toISOString();
     timeLabel.textContent = `${timeLabel.dateTime.slice(0, 19).replace("T", " ")} UTC`;
     observerLabel.textContent = coordinates(latitude, longitude);
@@ -178,7 +202,7 @@ const daylight = (() => {
     phaseLabel.textContent = phase.name;
     subsolarLabel.textContent = coordinates(sun.latitude, sun.longitude);
     paint();
-    return phase.sky;
+    return sky;
   }
 
   return { update };
