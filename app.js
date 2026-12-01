@@ -643,14 +643,22 @@
         Math.sin(phaseAngle) * Math.cos(relativeBrightLimb),
         Math.cos(phaseAngle),
       ];
+      const pixelWidth = 2 / canvas.width;
+      const edgeRadius = 1 + pixelWidth / 2;
 
       for (let y = 0; y < canvas.height; y += 1) {
         const screenY = ((y + 0.5) / canvas.height) * 2 - 1;
         for (let x = 0; x < canvas.width; x += 1) {
           const screenX = ((x + 0.5) / canvas.width) * 2 - 1;
+          const radius = Math.sqrt(screenX ** 2 + screenY ** 2);
+          if (radius >= edgeRadius) continue;
+          // Sample the limb for pixels that straddle the disk, then composite by coverage.
+          const sampleScale = radius >= 1
+            ? (1 - Number.EPSILON) / radius
+            : 1;
           const point = globeCoordinates(
-            screenX,
-            screenY,
+            screenX * sampleScale,
+            screenY * sampleScale,
             result.orientation.eastLongitude,
             result.orientation.subObserverLatitude,
           );
@@ -678,8 +686,8 @@
           output.data[outputIndex] = color[0] * light;
           output.data[outputIndex + 1] = color[1] * light;
           output.data[outputIndex + 2] = color[2] * light;
-          output.data[outputIndex + 3] =
-            Math.min(255, Math.max(0, (1 - Math.max(0, Math.hypot(screenX, screenY) - 0.985) / 0.015) * 255));
+          const coverage = Math.min(1, (edgeRadius - radius) / pixelWidth);
+          output.data[outputIndex + 3] = coverage * 255;
         }
       }
       context.putImageData(output, 0, 0);
